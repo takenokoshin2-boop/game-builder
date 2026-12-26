@@ -598,21 +598,6 @@ button.ccard:disabled{cursor:default;opacity:.62}
               <span class="go">▸ run <kbd>⏎</kbd></span>
             </button>
           </li>
-          <li class="act">
-            <button class="run" type="button" data-game="test-basic-blind" aria-label="意味だけ基本テスト">
-              <span class="cp">game<span class="op">.</span><span class="fn">test</span><span class="op">(</span><span class="st">"basic-blind"</span><span class="op">)</span></span>
-              <span class="cmt"><span class="cm"># </span><span class="note">意味だけ(基本) ・ 答え非表示</span><span class="meta">   60s ・ ランダム出題<span id="best-test-basic-blind"></span></span></span>
-              <span class="go">▸ run <kbd>⏎</kbd></span>
-            </button>
-          </li>
-          <li class="act">
-            <button class="run" type="button" data-game="test-hard-blind" aria-label="意味だけハードテスト">
-              <span class="cp">game<span class="op">.</span><span class="fn">test</span><span class="op">(</span><span class="st">"hard-blind"</span><span class="op">)</span></span>
-              <span class="cmt"><span class="cm"># </span><span class="note">意味だけ(HARD) ・ 答え非表示・難単語</span><span class="meta">   60s ・ ランダム出題<span id="best-test-hard-blind"></span></span></span>
-              <span class="go">▸ run <kbd>⏎</kbd></span>
-            </button>
-          </li>
-
           <li><span class="tx"><span class="cm"># ── </span><span class="note">設定</span><span class="cm">（行をクリックで ON / OFF ・ 上の ⚙ config ボタンでも変更OK）──</span></span></li>
           <li><span class="tx">CONFIG <span class="op">= {</span></span></li>
           <li class="act">
@@ -636,6 +621,13 @@ button.ccard:disabled{cursor:default;opacity:.62}
               <span class="go"><span class="state">OFF</span></span>
             </button>
           </li>
+          <li class="act">
+            <button class="flag cfgline" type="button" role="switch" aria-checked="false" data-cfg="blind" aria-label="答え非表示モード">
+              <span class="cp"><span class="box">[ ]</span> <span class="st">"blind"</span><span class="op">:</span> <span class="val kw">False</span><span class="op">,</span></span>
+              <span class="cmt"><span class="cm"># </span><span class="note">答え非表示</span> — テストは丸ごと・ゲーム作りは単語(if など)の部分だけ隠す</span>
+              <span class="go"><span class="state">OFF</span></span>
+            </button>
+          </li>
           <li><span class="tx"><span class="op">}</span></span></li>
 
           <li><span class="tx"><span class="cm">"""</span></span></li>
@@ -646,6 +638,7 @@ button.ccard:disabled{cursor:default;opacity:.62}
           <li><span class="tx"><span class="note">  - 制限時間はデフォルトで無し。つけたくなったら ⚙ config で ON にできる</span></span></li>
           <li><span class="tx"><span class="note">  - 全問打ち終わったらランク判定 → そのあと作ったゲームを実際に遊べる!</span></span></li>
           <li><span class="tx"><span class="note">  - 物理キーボードで遊んでください</span></span></li>
+          <li><span class="tx"><span class="note">  - "blind" を ON にすると答えの単語が ○●▣ のマークだけになる。テストは丸ごと非表示・ゲーム作りは if などの単語の部分だけ隠れる(他は見える)</span></span></li>
           <li><span class="tx"><span class="note">  - 注意: コードの意味は解説どおりだけど、実際の Python に書いても同じように動くとは限らないよ</span></span></li>
           <li><span class="tx"><span class="cm">"""</span></span></li>
         </ol>
@@ -793,6 +786,7 @@ button.ccard:disabled{cursor:default;opacity:.62}
       <button class="resume cfgline" type="button" role="switch" aria-checked="false" data-cfg="timelimit"><span class="st">"time_limit"</span>: <span class="val op">False</span> — 制限時間を設ける（OFF は時間無制限）</button>
       <button class="resume cfgline" type="button" role="switch" aria-checked="false" data-cfg="easy"><span class="st">"easy"</span>: <span class="val op">False</span> — のんびり（制限時間が 2.5 倍・time_limit ON のとき）</button>
       <button class="resume cfgline" type="button" role="switch" aria-checked="false" data-cfg="nomiss"><span class="st">"no_miss"</span>: <span class="val op">False</span> — ノーミス（1 ミスで即終了）</button>
+      <button class="resume cfgline" type="button" role="switch" aria-checked="false" data-cfg="blind"><span class="st">"blind"</span>: <span class="val op">False</span> — 答え非表示（テストは丸ごと・ゲーム作りは単語の部分だけ隠す）</button>
       <button class="resume" id="cfg-close" type="button"><span class="op">close()</span> 閉じる <kbd>Esc</kbd></button>
     </div>
   </div>
@@ -1070,19 +1064,10 @@ const TESTS = {
   },
 };
 
-// 「答えが見えない」意味だけテスト(基本/HARD の目隠し版)
-["basic","hard"].forEach(k=>{
-  const b = TESTS[k];
-  TESTS[k + "-blind"] = {
-    label: b.label.replace("タイピングテスト", "意味だけテスト"),
-    file: b.file.replace(".py", "_blind.py"),
-    desc: b.desc.replace("意味→コード", "意味だけ→コード"),
-    playTitle: b.playTitle.replace("タイピングテスト", "意味だけテスト").replace("意味 → コード", "意味だけ → コード"),
-    playSub: "答え(コード)は見えない! 上の「意味」を読んで、思い出したコードを打つテスト。60秒間ランダム出題 ・ Tab でスキップ(回数は結果に記録) ・ 60秒後に結果。",
-    blind: true,
-    qs: b.qs,
-  };
-});
+// blind（答え非表示）モードは config の "blind" トグルで切替
+// ゲーム作成モードでは「単語(キーワード)の部分だけ」を隠す。隠す語はテストと同じ単語リスト
+const BLIND_WORDS = new Set();
+["basic","hard"].forEach(k => TESTS[k].qs.forEach(q => BLIND_WORDS.add(q.c)));
 
 const BASE_TIME = 220;
 
@@ -1124,7 +1109,7 @@ const G = {
   tLimit:Infinity, tLeft:Infinity, elapsed:0,
   run:false, pause:false, done:false, last:0, raf:0,
   mode:"build", skip:0, pool:[], pi:0,
-  cfg:{ timelimit:false, easy:false, nomiss:false },   // time_limit はデフォルト OFF（時間無制限）
+  cfg:{ timelimit:false, easy:false, nomiss:false, blind:false },   // blind = 答え(コード)非表示モード
 };
 
 /* ---- 画面切替 ---- */
@@ -1147,7 +1132,8 @@ function setStateDot(txt){
 function cfgDictText(){
   return '{"time_limit": ' + (G.cfg.timelimit?"True":"False")
     + ', "easy": ' + (G.cfg.easy?"True":"False")
-    + ', "no_miss": ' + (G.cfg.nomiss?"True":"False") + '}';
+    + ', "no_miss": ' + (G.cfg.nomiss?"True":"False")
+    + ', "blind": ' + (G.cfg.blind?"True":"False") + '}';
 }
 function syncCfg(){
   $$(".cfgline").forEach(b=>{
@@ -1203,6 +1189,7 @@ function applyCfgToGame(){
 function toggleCfg(key){
   G.cfg[key] = !G.cfg[key];
   if(key === "timelimit" || key === "easy") applyCfgToGame();
+  if(key === "blind" && G.scr === "game" && !G.done){ updateQLabel(); renderPrompt(); }
   syncCfg();
 }
 function openCfg(){
@@ -1284,8 +1271,8 @@ function beginRun(){
   $("#g-game-str").textContent = '"' + G.key + '"';
   $("#g-cfg-str").textContent = cfgDictText();
   $("#sb-mode").textContent = G.mode==="test"
-    ? "test: " + G.key + " (60s)"
-    : "mode: " + G.key + (G.cfg.easy?" ・ easy":"") + (G.cfg.nomiss?" ・ no-miss":"");
+    ? "test: " + G.key + " (60s)" + (G.cfg.blind?" ・ blind":"")
+    : "mode: " + G.key + (G.cfg.easy?" ・ easy":"") + (G.cfg.nomiss?" ・ no-miss":"") + (G.cfg.blind?" ・ blind":"");
   const playLi = $("#btn-play") ? $("#btn-play").closest("li") : null;
   if(playLi) playLi.style.display = "";
   ["log-1","log-2","log-3"].forEach(id=>{ $("#"+id).innerHTML = "&#8203;"; });
@@ -1299,21 +1286,40 @@ function beginRun(){
   G.raf = requestAnimationFrame(tick);
 }
 
-/* ---- 問題のロード ---- */
+/* ---- 単語(キーワード)だけを隠すマスクを計算 ---- */
+function computeMask(line){
+  const m = new Array(line.length).fill(false);
+  const re = /[A-Za-z_][A-Za-z0-9_]*/g;
+  let t;
+  while((t = re.exec(line))){
+    if(BLIND_WORDS.has(t[0])) for(let i = t.index; i < t.index + t[0].length; i++) m[i] = true;
+  }
+  return m;
+}
+
+/* ---- 問題ラベル（blind 切替で再描画できるよう分離） ---- */
+function updateQLabel(){
+  if(G.mode === "test"){
+    $("#q-label").innerHTML = '<span class="cm">#</span> ' + (G.qi+1) + ' 問目'
+      + ' <span class="cm">—</span> <span class="note">' + (G.cfg.blind ? "意味にあうコードを思い出して打とう(答えは非表示)" : "上の意味にあうコードを打とう") + '</span>'
+      + ' <span class="cm">・</span> <span class="note">Tab でスキップ</span>';
+  } else {
+    $("#q-label").innerHTML = '<span class="cm">#</span> Q' + pad2(G.qi+1) + " / " + pad2(G.qs.length)
+      + ' <span class="cm">—</span> <span class="note">' + esc(G.game.label) + " を作る</span>"
+      + (G.cfg.blind ? ' <span class="cm">・</span> <span class="note">単語の部分だけ隠れてる。解説を読んで思い出して打とう</span>' : '');
+  }
+}
 function loadQ(){
   const q = G.mode === "test" ? G.qs[G.pool[G.pi]] : G.qs[G.qi];
   G.pos = 0;
+  updateQLabel();
   if(G.mode === "test"){
-    $("#q-label").innerHTML = '<span class="cm">#</span> ' + (G.qi+1) + ' 問目'
-      + ' <span class="cm">—</span> <span class="note">' + (G.game.blind ? "意味にあうコードを思い出して打とう(答えは非表示)" : "上の意味にあうコードを打とう") + '</span>'
-      + ' <span class="cm">・</span> <span class="note">Tab でスキップ</span>';
     $("#ja-text").innerHTML = '<span class="ex-tag"># 意味</span> ' + esc(q.ja);
   } else {
-    $("#q-label").innerHTML = '<span class="cm">#</span> Q' + pad2(G.qi+1) + " / " + pad2(G.qs.length)
-      + ' <span class="cm">—</span> <span class="note">' + esc(G.game.label) + " を作る</span>";
     $("#ja-text").innerHTML = '<span class="ex-tag"># 解説</span> ' + esc(q.ja);
   }
   G.ch = [...q.c];
+  G.mask = G.mode === "build" ? computeMask(q.c) : null;
   const pl = $("#prompt-line");
   pl.classList.remove("miss","hit");
   renderPrompt();
@@ -1323,16 +1329,17 @@ function loadQ(){
 /* ---- プロンプト描画 ---- */
 function renderPrompt(){
   let h = "";
-  const blind = G.mode === "test" && G.game && G.game.blind;
+  const blind = !!G.cfg.blind;   // config の "blind" で全モード共通に切替
+  const maskAll = blind && G.mode === "test";   // テストは答え(単語)全体を隠す
   for(let i=0;i<G.ch.length;i++){
-    if(blind){
-      const cls = i<G.pos ? "t-done" : i===G.pos ? "t-cur" : "t-todo";
+    const hidden = blind ? (maskAll || !!(G.mask && G.mask[i])) : false;
+    const cls = i<G.pos ? "t-done" : i===G.pos ? "t-cur" : "t-todo";
+    if(hidden){
       const c = i===G.pos ? "▣" : (i<G.pos ? "●" : "○");
       h += '<span class="ch '+cls+'">'+c+"</span>";
       continue;
     }
     const c = G.ch[i]===" " ? "\u00A0" : G.ch[i];
-    const cls = i<G.pos ? "t-done" : i===G.pos ? "t-cur" : "t-todo";
     h += '<span class="ch '+cls+'">'+esc(c)+"</span>";
   }
   $("#prompt-tx").innerHTML = h;
@@ -1494,7 +1501,7 @@ function finish(reason){
 
   let rank, msg;
   if(G.mode === "test"){
-    const w = G.qi, th = G.game.blind ? [25,20,15,10,5] : [40,32,24,16,8];
+    const w = G.qi, th = G.cfg.blind ? [25,20,15,10,5] : [40,32,24,16,8];
     const msgs = ["超プロ級! 覚えすぎ!","すごい! 単語マスター","よくできました!","いいペース!","まずまず!","これから鍛えよう!"];
     let ti = th.findIndex(t => w >= t);
     if(ti < 0) ti = th.length;
@@ -2426,5 +2433,6 @@ syncCfg();
 refreshBest();
 showScreen("title");
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
